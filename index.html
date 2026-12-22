@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PawPlan | 귀여운 동물과 함께하는 힐링 투두리스트</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- 상단 공통 헤더 -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                fill="var(--accent-soft)"
+                stroke="var(--accent)"
+                stroke-width="1.8"
+              />
+              <path
+                d="M8 12.5l2.7 2.7L16.5 9.5"
+                stroke="var(--accent)"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <h1>PawPlan</h1>
+        </div>
+
+        <!-- 로그인 후 표시되는 3개 카테고리 탭 -->
+        <nav id="mainNav" class="main-nav" aria-label="주요 메뉴" hidden>
+          <button type="button" class="nav-btn active" data-view="todos">
+            투두리스트
+          </button>
+          <button type="button" class="nav-btn" data-view="pets">
+            동물 선택
+          </button>
+          <button type="button" class="nav-btn" data-view="profile">
+            프로필
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="icon-btn"
+            aria-label="테마 전환"
+            title="라이트/다크 모드 전환"
+          >
+            <svg
+              id="themeIcon"
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- 글로벌 알림 토스트 (Undo 버튼 지원) -->
+      <div
+        id="toast"
+        class="toast"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+
+      <!-- 1. 인증(로그인 / 회원가입) 화면 -->
+      <section id="authSection" class="auth-section">
+        <div class="card auth-card">
+          <div
+            id="authPetPreview"
+            class="auth-pet-preview"
+            aria-hidden="true"
+          ></div>
+          <h2 class="auth-title">오늘 하루를 가볍게 시작해요</h2>
+          <p class="auth-desc">
+            마음에 드는 동물 친구를 골라 함께 할 일을 차근차근 정리해보세요.
+          </p>
+
+          <div class="auth-tabs" role="tablist">
+            <button
+              type="button"
+              id="authLoginTab"
+              class="auth-tab active"
+              role="tab"
+              aria-selected="true"
+            >
+              로그인
+            </button>
+            <button
+              type="button"
+              id="authSignupTab"
+              class="auth-tab"
+              role="tab"
+              aria-selected="false"
+            >
+              회원가입
+            </button>
+          </div>
+
+          <form id="authForm" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="authEmail">이메일</label>
+              <input
+                type="email"
+                id="authEmail"
+                class="input"
+                placeholder="예: hello@example.com"
+                autocomplete="email"
+              />
+              <p id="emailError" class="field-error" role="alert" hidden></p>
+            </div>
+            <div class="form-group">
+              <label for="authPassword">비밀번호</label>
+              <input
+                type="password"
+                id="authPassword"
+                class="input"
+                placeholder="영문 대소문자·숫자 8자 이상 (예: PawPlan123)"
+                autocomplete="current-password"
+              />
+              <p id="passwordError" class="field-error" role="alert" hidden></p>
+            </div>
+            <button
+              type="submit"
+              id="authSubmitBtn"
+              class="btn-primary btn-full"
+            >
+              로그인
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 2. 투두리스트 화면 -->
+      <section id="todosView" class="view-section" hidden>
+        <div class="todos-layout">
+          <!-- 좌측: 달력 + 선택 날짜 할 일 목록 -->
+          <div class="todos-main-col">
+            <!-- 월별 달력 카드 -->
+            <div class="card calendar-card">
+              <div class="calendar-header">
+                <div class="calendar-nav-group">
+                  <button
+                    type="button"
+                    id="prevMonthBtn"
+                    class="icon-btn icon-btn-sm"
+                    aria-label="이전 달"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <div class="calendar-title-wrap">
+                    <button
+                      type="button"
+                      id="calendarTitleBtn"
+                      class="calendar-title-btn"
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                      title="클릭하여 연도와 월 선택"
+                    >
+                      <span id="calendarTitle">2026년 12월</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="14"
+                        height="14"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                    <div id="ymPopover" class="ym-popover" hidden>
+                      <div class="ym-year-row">
+                        <button
+                          type="button"
+                          id="ymPrevYearBtn"
+                          class="icon-btn icon-btn-sm"
+                          aria-label="이전 연도"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="15"
+                            height="15"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path d="M15 18l-6-6 6-6" />
+                          </svg>
+                        </button>
+                        <select
+                          id="ymYearSelect"
+                          class="ym-year-select"
+                          aria-label="연도 선택"
+                        ></select>
+                        <button
+                          type="button"
+                          id="ymNextYearBtn"
+                          class="icon-btn icon-btn-sm"
+                          aria-label="다음 연도"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="15"
+                            height="15"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                          >
+                            <path d="M9 18l6-6-6-6" />
+                          </svg>
+                        </button>
+                      </div>
+                      <div id="ymMonthGrid" class="ym-month-grid"></div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    id="nextMonthBtn"
+                    class="icon-btn icon-btn-sm"
+                    aria-label="다음 달"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="calendar-actions-group">
+                  <button type="button" id="todayBtn" class="btn-ghost btn-sm">
+                    오늘 이동
+                  </button>
+                  <button
+                    type="button"
+                    id="openSearchBtn"
+                    class="icon-btn icon-btn-sm"
+                    aria-label="할 일 검색"
+                    title="할 일 검색"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="16"
+                      height="16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span class="sun">일</span>
+                <span>월</span>
+                <span>화</span>
+                <span>수</span>
+                <span>목</span>
+                <span>금</span>
+                <span class="sat">토</span>
+              </div>
+              <div id="calendarGrid" class="calendar-grid"></div>
+            </div>
+
+            <!-- 선택 날짜 투두 카드 -->
+            <div class="card todo-list-card">
+              <div class="todo-card-header">
+                <div>
+                  <div class="selected-date-wrap">
+                    <h3 id="selectedDateLabel" class="selected-date-label">
+                      2026년 12월 22일 (화)
+                    </h3>
+                    <span
+                      id="selectedHolidayBadge"
+                      class="holiday-badge"
+                      hidden
+                    ></span>
+                  </div>
+                  <p id="todoSummaryText" class="todo-summary-text">
+                    남은 할 일 0개
+                  </p>
+                </div>
+                <div class="sort-control">
+                  <label for="sortModeSelect" class="sr-only">보기 순서</label>
+                  <select id="sortModeSelect" class="select-input">
+                    <option value="custom">사용자 지정 순서</option>
+                    <option value="incomplete_first">미완료 먼저 보기</option>
+                    <option value="complete_first">
+                      완료된 할 일 먼저 보기
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <form id="addTodoForm" class="add-todo-form">
+                <input
+                  type="text"
+                  id="newTodoInput"
+                  class="input"
+                  placeholder="새 할 일을 입력하면 목록 맨 위에 추가됩니다"
+                  maxlength="120"
+                  required
+                />
+                <button type="submit" class="btn-primary">추가</button>
+              </form>
+
+              <p class="reorder-hint">
+                항목 왼쪽 핸들을 드래그해서 순서를 바꿀 수 있습니다.
+              </p>
+              <ul id="todoList" class="todo-list" aria-label="할 일 목록"></ul>
+            </div>
+          </div>
+
+          <!-- 우측(PC) / 하단(모바일): 사이드 동물 패널 -->
+          <aside class="todos-side-col" aria-label="동물 친구 패널">
+            <div id="petSideCard" class="card pet-side-card state-idle">
+              <div
+                id="petSpeechBubble"
+                class="speech-bubble"
+                aria-live="polite"
+              >
+                오늘도 천천히 하나씩 해볼까요?
+              </div>
+
+              <div class="pet-stage">
+                <div
+                  id="petEffectLayer"
+                  class="pet-effect-layer"
+                  aria-hidden="true"
+                ></div>
+                <div id="sidePetAvatar" class="side-pet-avatar"></div>
+              </div>
+
+              <div class="pet-side-meta">
+                <strong id="sidePetName" class="side-pet-name">친구</strong>
+                <span id="sidePetSpecies" class="side-pet-species">강아지</span>
+              </div>
+              <button
+                type="button"
+                id="quickChangePetBtn"
+                class="btn-ghost btn-sm"
+              >
+                다른 친구 만나기
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 3. 동물 선택 / 재선택 화면 -->
+      <section id="petsView" class="view-section" hidden>
+        <div class="card pets-card">
+          <div class="section-head">
+            <h2 id="petsViewTitle">함께할 동물 친구를 골라주세요</h2>
+            <p class="section-desc">
+              언제든 비용이나 초기화 없이 자유롭게 다른 친구로 바꿀 수 있어요.
+            </p>
+          </div>
+
+          <div
+            id="petGrid"
+            class="pet-grid"
+            role="radiogroup"
+            aria-label="동물 8종 선택"
+          ></div>
+
+          <form id="petSelectForm" class="pet-select-form">
+            <div class="form-group pet-name-group">
+              <label for="petNameInput">친구 이름</label>
+              <input
+                type="text"
+                id="petNameInput"
+                class="input"
+                maxlength="16"
+                placeholder="예: 몽이, 구름이, 모모"
+                required
+              />
+            </div>
+            <button type="submit" id="savePetBtn" class="btn-primary">
+              이 친구와 함께하기
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 4. 프로필 화면 -->
+      <section id="profileView" class="view-section" hidden>
+        <div class="card profile-card">
+          <div class="section-head">
+            <h2>프로필</h2>
+            <p class="section-desc">
+              계정 정보와 현재 함께하는 친구, 화면 테마를 관리합니다.
+            </p>
+          </div>
+
+          <div class="profile-pet-row">
+            <div id="profilePetAvatar" class="profile-pet-avatar"></div>
+            <div>
+              <p class="profile-pet-label">함께하는 동물 친구</p>
+              <strong id="profilePetInfo" class="profile-pet-info">-</strong>
+            </div>
+            <button
+              type="button"
+              id="profileChangePetBtn"
+              class="btn-ghost btn-sm"
+            >
+              친구 변경
+            </button>
+          </div>
+
+          <div class="profile-info-list">
+            <div class="profile-info-item">
+              <span class="info-label">이메일 계정</span>
+              <span id="profileEmail" class="info-value">-</span>
+            </div>
+            <div class="profile-info-item">
+              <span class="info-label">화면 테마</span>
+              <div class="theme-segment">
+                <button
+                  type="button"
+                  class="segment-btn"
+                  data-theme-set="light"
+                >
+                  라이트 모드
+                </button>
+                <button type="button" class="segment-btn" data-theme-set="dark">
+                  다크 모드
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-actions">
+            <button type="button" id="logoutBtn" class="btn-danger">
+              로그아웃
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 드래그 이동 & 크기 조절 가능한 할 일 검색 창 -->
+    <div
+      id="searchWindow"
+      class="search-window"
+      hidden
+      role="dialog"
+      aria-label="할 일 검색"
+    >
+      <div id="searchWindowHeader" class="search-window-header">
+        <span class="search-window-title">
+          <svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          할 일 검색
+        </span>
+        <button
+          type="button"
+          id="closeSearchWindowBtn"
+          class="search-window-close"
+          aria-label="검색 창 닫기"
+          title="검색 창 닫기 (검색어 유지)"
+        >
+          &times;
+        </button>
+      </div>
+
+      <div class="search-window-body">
+        <div class="search-bar">
+          <label for="todoSearchInput" class="sr-only">할 일 검색</label>
+          <input
+            type="search"
+            id="todoSearchInput"
+            class="search-input"
+            placeholder="할 일 검색..."
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="clearSearchBtn"
+            class="search-clear-btn"
+            aria-label="검색어 및 결과 초기화"
+            title="검색어 및 결과 초기화"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="search-meta-row">
+          <span id="searchBaseDateText">기준: -</span>
+          <span id="searchCountText">0건</span>
+        </div>
+
+        <ul id="searchResultsList" class="search-results-list"></ul>
+      </div>
+    </div>
+
+    <!-- 다른 날로 이동 / 다른 날 또 하기 모달 -->
+    <div id="dateActionModal" class="modal-backdrop" hidden>
+      <div
+        class="modal-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dateActionModalTitle"
+      >
+        <h3 id="dateActionModalTitle" class="modal-title">날짜 선택</h3>
+        <p id="dateActionModalDesc" class="modal-desc"></p>
+        <div class="form-group">
+          <label for="dateActionInput">대상 날짜</label>
+          <input type="date" id="dateActionInput" class="input" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="dateActionCancelBtn" class="btn-ghost">
+            취소
+          </button>
+          <button type="button" id="dateActionConfirmBtn" class="btn-primary">
+            확인
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
